@@ -92,7 +92,7 @@ func runExtractCollections(ctx context.Context, env *runner.Env) error {
 
 			entry := map[string]any{
 				"sort_title":       c.TitleSort,
-				"collection_order": sortOrderText(c.CollectionSort),
+				"collection_order": sortOrderText(string(c.CollectionSort)),
 			}
 			if c.Summary != "" {
 				entry["summary"] = c.Summary

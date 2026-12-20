@@ -1,10 +1,35 @@
 package plex
 
 import (
+	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"strings"
 )
+
+// FlexString unmarshals a JSON string, number, or boolean as a string.
+type FlexString string
+
+func (f *FlexString) UnmarshalJSON(b []byte) error {
+	if len(b) == 0 || string(b) == "null" {
+		*f = ""
+		return nil
+	}
+	var s string
+	if err := json.Unmarshal(b, &s); err == nil {
+		*f = FlexString(s)
+		return nil
+	}
+	*f = FlexString(strings.Trim(string(b), `"`))
+	return nil
+}
+
+// RatingEntry represents an item in Plex's capitalized "Rating" array.
+type RatingEntry struct {
+	Image string  `json:"image"`
+	Value float64 `json:"value"`
+	Type  string  `json:"type"`
+}
 
 // ServerInfo represents basic identity from GET /.
 type ServerInfo struct {
@@ -90,21 +115,22 @@ type Item struct {
 	Summary               string     `json:"summary"`
 	Tagline               string     `json:"tagline"`
 	Studio                string     `json:"studio"`
-	ContentRating         string     `json:"contentRating"`
-	Rating                float64    `json:"rating"`
-	AudienceRating        float64    `json:"audienceRating"`
-	UserRating            float64    `json:"userRating"`
-	OriginallyAvailableAt string     `json:"originallyAvailableAt"`
-	AddedAt               int64      `json:"addedAt"`
-	UpdatedAt             int64      `json:"updatedAt"`
-	ViewCount             int        `json:"viewCount"`
-	ViewedLeafCount       int        `json:"viewedLeafCount"`
-	LeafCount             int        `json:"leafCount"`
-	Thumb                 string     `json:"thumb"`
-	Art                   string     `json:"art"`
-	Theme                 string     `json:"theme"`
-	Smart                 string     `json:"smart"`
-	CollectionSort        string     `json:"collectionSort"`
+	ContentRating         string        `json:"contentRating"`
+	Rating                float64       `json:"rating"`
+	Ratings               []RatingEntry `json:"Rating"`
+	AudienceRating        float64       `json:"audienceRating"`
+	UserRating            float64       `json:"userRating"`
+	OriginallyAvailableAt string        `json:"originallyAvailableAt"`
+	AddedAt               int64         `json:"addedAt"`
+	UpdatedAt             int64         `json:"updatedAt"`
+	ViewCount             int           `json:"viewCount"`
+	ViewedLeafCount       int           `json:"viewedLeafCount"`
+	LeafCount             int           `json:"leafCount"`
+	Thumb                 string        `json:"thumb"`
+	Art                   string        `json:"art"`
+	Theme                 string        `json:"theme"`
+	Smart                 FlexString    `json:"smart"`
+	CollectionSort        FlexString    `json:"collectionSort"`
 	LibrarySectionID      int        `json:"librarySectionID"`
 	LibrarySectionTitle   string     `json:"librarySectionTitle"`
 	GUIDs                 []GUID     `json:"Guid"`

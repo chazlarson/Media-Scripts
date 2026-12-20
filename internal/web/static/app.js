@@ -533,7 +533,13 @@ async function openPickerItem(ratingKey, parentShowKey) {
   pickerDetailKey = ratingKey;
   if (parentShowKey !== undefined) pickerParentShowKey = parentShowKey;
   const artType = $("picker-art-type").value;
-  const data = await api(`/api/picker/item/${ratingKey}?art_type=${artType}`);
+  let data;
+  try {
+    data = await api(`/api/picker/item/${ratingKey}?art_type=${artType}`);
+  } catch (e) {
+    showToast("Failed to load item: " + e.message);
+    return;
+  }
   const it = data.item;
   if (it.type === "show") pickerParentShowKey = it.ratingKey;
 

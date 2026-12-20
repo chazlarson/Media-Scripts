@@ -20,7 +20,7 @@ func TestPlexClientBasicEndpoints(t *testing.T) {
 		case "/library/sections":
 			_, _ = w.Write([]byte(`{"MediaContainer":{"Directory":[{"key":"1","uuid":"u1","title":"Movies","type":"movie"}]}}`))
 		case "/library/sections/1/all":
-			_, _ = w.Write([]byte(`{"MediaContainer":{"Metadata":[{"ratingKey":"42","guid":"plex://movie/abc","type":"movie","title":"Inception","year":2010,"Guid":[{"id":"imdb://tt1375666"},{"id":"tmdb://27205"}],"Media":[{"Part":[{"file":"/movies/Inception (2010)/Inception.mkv"}]}]}]}}`))
+			_, _ = w.Write([]byte(`{"MediaContainer":{"Metadata":[{"ratingKey":"42","guid":"plex://movie/abc","type":"movie","title":"Inception","year":2010,"rating":8.8,"Rating":[{"image":"imdb://image.rating","value":8.8,"type":"audience"}],"Guid":[{"id":"imdb://tt1375666"},{"id":"tmdb://27205"}],"Media":[{"Part":[{"file":"/movies/Inception (2010)/Inception.mkv"}]}]}]}}`))
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
