@@ -1,141 +1,108 @@
 # Media-Scripts
 
-Misc scripts and tools. Undocumented scripts probably do what I need them to but aren't finished yet.
+A single, standalone Go executable (with an embedded Web UI) that unifies all 37 Plex, Kometa, and TMDB utilities plus the **Plex Image Picker**—with a built-in Configuration Manager and automatic migration from legacy `config.yaml` files.
 
-## Requirements
+## Highlights
 
-1. A system that can run Python 3.12 or newer
-1. [uv](https://docs.astral.sh/uv/) installed
+- **Single double-clickable executable** for **macOS, Windows, and Linux** (zero Python/runtime dependencies).
+- **Embedded Web UI** (opens automatically in your browser when double-clicked):
+  - **Tools**: Run any of the 37 Plex, Kometa, or TMDB scripts with live streaming logs, progress bars, and cancellation.
+  - **Image Picker**: Browse Plex libraries, shows, seasons, and episodes; pick posters, backgrounds, logos, or square art; upload from URL or local file; scan your asset directory for missing posters.
+  - **Configuration**: Visual editor for the clean v2 `config.yaml` schema, Plex connection tester, YAML preview, and one-click **Import / Migrate Legacy `config.yaml`**.
+- **Full CLI & Docker support** from the exact same binary.
 
-   uv installs the Python from `.python-version` and the packages in `uv.lock`.
+---
 
-1. A basic knowledge of how to run Python scripts.
+## Quick Start
 
-## Setup
+### 1. Build (or download a release binary)
 
-### if you use [`direnv`](https://github.com/direnv/direnv):
-1. clone the repo
-1. cd into the repo dir
-1. run `direnv allow` as the prompt will tell you to
-1. direnv runs `uv sync` and activates `.venv`
+```bash
+# Build for your current OS
+make build
+# -> dist/media-scripts
 
-### without direnv:
-
-1. clone repo
-   ```
-   git clone https://github.com/chazlarson/Media-Scripts.git
-   ```
-1. cd to repo directory
-   ```
-   cd Media-Scripts
-   ```
-1. Install the locked dependencies
-   ```
-   uv sync
-   ```
-1. Run a script with the environment uv created
-   ```
-   uv run python orchestrator.py list
-   ```
-
-### After you've done one of the above:
-Once the environment is installed, you are ready to set up the script-specific stuff.
-
-1. Copy `config.template.yaml` to `config.yaml`
-
-   Linux or Mac:
-   ```
-   cp config.template.yaml config.yaml
-   ```
-   Windows:
-   ```
-   copy config.template.yaml config.yaml
-   ```
-1. Edit `config.yaml` to suit your environment [plex url, token, libraries] and your requirements [what to do, where to download things, etc.]; the settings for each script are detailed in the readme within each folder as shown below.
-
-   Edit the file with whatever text editor you wish, so long as you save it as **plain text**.
-
-1. cd to script directory [`Plex`, `Kometa`, etc]
-   for example:
-   ```
-   cd Plex
-   ```
-
-1. Run the desired script.
-
-
-All these scripts use the same `config.yaml` and the root uv environment.
-
-## Plex scripts:
-
-1. `adjust-added-dates.py` - fix broken added and perhaps originally available dates in your library
-1. `user-emails.py` - extract user emails from your shares
-1. `reset-posters-tmdb.py` - reset all artwork in a library to TMDB default
-1. `reset-posters-plex.py` - reset all artwork in a library to Plex default
-1. `grab-all-IDs.py` - grab [into a sqlite DB] ratingKey, IMDB ID, TMDB ID, TVDB ID for everything in a library from plex
-1. `grab-all-posters.py` - grab some or all of the artwork for a library from plex
-1. `grab-all-status.py` - grab watch status for all users all libraries from plex
-1. `apply-all-status.py` - apply watch status for all users all libraries to plex from the file emitted by the previous script
-1. `show-all-playlists.py` - Show contents of all user playlists
-1. `delete-collections.py` - delete most or all collections from one or more libraries
-1. `refresh-metadata.py` - Refresh metadata individually on items in a library
-1. `list-item-ids.py` - Generate a list of IDs in libraries and/or collections
-1. `actor-count.py` - Generate a list of actor credit counts
-1. `crew-count.py` - Generate a list of crew credit counts
-1. `list-low-poster-counts.py` - Generate a list of items that have fewer than some number of posters in Plex
-1. `check-square-art.py` - Report whether target libraries have Plex square art
-
-See the [Plex Scripts README](Plex/README.md) for details.
-
-## Kometa scripts
-
-1. `extract-collections.py` - extract collections from a library
-1. `kometa-trakt-auth.py` - generate trakt auth block for Kometa config.yml
-1. `kometa-mal-auth.py` - generate mal auth block for Kometa config.yml
-1. `original-to-assets.py` - Copy image files from an "Original Posters" directory to an asset directory
-1. `metadata-extractor.py` - Back up all metadata into a Kometa-compatible metadata file
-
-See the [Kometa Scripts README](Kometa/README.md) for details.
-
-## TMDB scripts
-
-1. `tmdb-people.py` - retrieve TMDB images for a list of people
-1. `tmdb_logos.py` - download TMDB logos for items in the configured Plex libraries
-
-See the [TMDB Scripts README](TMDB/README.md) for details.
-
-## Plex Image Picker
-
-This presents a web UI that lets you scroll through the images that Plex provides for each item [movie, show, season, episode], selecting the one you want by clicking a button, which downloads it to an asset directory
-
-See the [Plex Image Picker README](plex-image-picker/README.md) for details.
-
-## Entry point
-
-`orchestrator.py` is the single entry point for local runs and for a container:
-
-```
-python orchestrator.py list
-python orchestrator.py grab-all-posters
-python orchestrator.py plex/check-square-art --sample-size 1
-python orchestrator.py menu
+# Cross-compile for macOS (arm64/amd64), Windows (amd64/arm64), and Linux (amd64/arm64)
+make build-all
 ```
 
-With no arguments on a terminal, it opens `menu.py`. Each script reads `../config.yaml` from its working directory. The Plex Image Picker stays a separate app and is not included here.
+### 2. Double-click to launch the Web UI
 
-### Docker
+Double-click `media-scripts` (or `media-scripts.exe` on Windows), or run it with no arguments:
 
+```bash
+./dist/media-scripts
 ```
+
+It starts a local web server (default `http://127.0.0.1:8787`, automatically picking a free port if busy) and opens your default browser.
+
+### 3. CLI Usage
+
+```bash
+# List all 37 scripts
+media-scripts list
+media-scripts list plex
+
+# Run any script directly
+media-scripts list-libraries
+media-scripts grab-all-posters
+media-scripts check-square-art --sample-size=10
+media-scripts plex/delete-collections --dry-run=true
+
+# Migrate an existing legacy v1 config.yaml to v2 (saves a .v1.bak backup)
+media-scripts migrate --from config.yaml
+
+# Create a fresh v2 config.yaml
+media-scripts init-config
+
+# Start Web UI headless / custom port
+media-scripts ui --addr 0.0.0.0:8787 --no-browser
+```
+
+---
+
+## Configuration & Legacy Migration
+
+Media Scripts v2 uses a clean, strongly-typed YAML schema (`schema_version: 2`) with real booleans, YAML lists (no more comma/pipe-separated strings), and native maps.
+
+- **Automatic compatibility**: If you point `media-scripts` at an older Python `config.yaml`, it automatically detects and migrates it in memory.
+- **Upgrade on disk**: Run `media-scripts migrate --from config.yaml` (which writes a `.v1.bak` backup first), or open the **Configuration** tab in the Web UI and click **Import Legacy `config.yaml`**.
+
+---
+
+## Docker
+
+```bash
 docker build -t media-scripts .
+
+# Run the Web UI + Image Picker + Config Manager on http://localhost:8787
+docker run --rm -p 8787:8787 -v /path/to/config:/config media-scripts
+
+# Run a single CLI script
 docker run --rm -v /path/to/config:/config media-scripts list
 docker run --rm -v /path/to/config:/config media-scripts grab-all-posters
 ```
 
-`/config` is the only mount. The first run copies `config.template.yaml` to `/config/config.yaml` when that file is missing. Scripts then write logs, posters, and other output under `/config/plex`, `/config/kometa`, and `/config/tmdb`. Relative paths in `config.yaml` are relative to those folders. `kometa.config_dir` still needs to be a path the container can see if a script reads the Kometa config directory.
+`/config` holds `config.yaml` plus any SQLite databases, logs, and downloaded artwork. On first start with no `config.yaml`, a starter v2 `config.yaml` is created automatically.
 
-## Other script repos of interest
+---
 
-1. [bullmoose](https://github.com/bullmoose20/Plex-Stuff)
-2. [Casvt](https://github.com/Casvt/Plex-scripts)
-3. [maximuskowalski](https://github.com/maximuskowalski/maxmisc)
-1
+## Included Tools (37 Scripts + Image Picker)
+
+### Plex (25)
+`actor-count`, `adjust-added-dates`, `apply-all-status`, `build-assets-tmdb`, `check-square-art`, `crew-count`, `delete-collections`, `grab-all-ids`, `grab-all-info`, `grab-all-posters`, `grab-all-status`, `grab-imdb-posters`, `import-ids`, `list-collections`, `list-item-ids`, `list-libraries`, `list-low-poster-counts`, `refresh-metadata`, `rematch-items`, `reset-posters-plex`, `reset-posters-tmdb`, `reverse-genres`, `set-user-rating`, `show-all-playlists`, `user-emails`
+
+### Kometa (9)
+`captions`, `clean-overlay-backup`, `extract-collections`, `kometa-mal-auth`, `kometa-trakt-auth`, `metadata-extractor`, `originals-to-assets`, `overlay-default-posters`, `top-n-actor-coll`
+
+### TMDB (3)
+`get-tmdb-original-language`, `tmdb-logos`, `tmdb-people`
+
+### Folded-In Web App
+**Plex Image Picker** is built directly into the **Image Picker** tab of the Web UI.
+
+---
+
+## Legacy Python Scripts
+
+The original Python scripts (`Plex/`, `Kometa/`, `TMDB/`, `plex-image-picker/`, `orchestrator.py`) remain in the repository for reference until you're ready to remove them.

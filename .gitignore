@@ -14,6 +14,8 @@
 !/plex-image-picker/.python-version
 
 config.yaml
+config.yaml.v1.bak
+dist/
 
 Kometa/metadata-items
 
@@ -26,6 +28,7 @@ Plex/assets*
 **/Kometa-Images-Overlaid
 **/assets
 **/config
+!/internal/config/
 **/posters
 **/current_posters
 **/current_artwork

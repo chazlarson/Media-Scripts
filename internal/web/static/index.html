@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Media Scripts</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">MS</span>
+      <div>
+        <h1>Media Scripts</h1>
+        <span id="status-subtitle" class="subtitle">Loading...</span>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="tools">Tools</button>
+      <button class="tab" data-tab="picker">Image Picker</button>
+      <button class="tab" data-tab="config">Configuration</button>
+    </nav>
+    <div class="topbar-actions">
+      <span id="plex-badge" class="badge badge-warn">Plex: Checking</span>
+      <button id="theme-toggle" class="btn btn-ghost" title="Toggle light/dark mode">Theme</button>
+    </div>
+  </header>
+
+  <div id="legacy-banner" class="banner hidden">
+    <span>Detected legacy v1 <code>config.yaml</code> (auto-migrated in memory). Save in Configuration to upgrade your file to v2.</span>
+    <button class="btn btn-sm btn-primary" onclick="switchTab('config')">Review &amp; Save</button>
+  </div>
+
+  <main class="container">
+    <!-- TOOLS TAB -->
+    <section id="tab-tools" class="tab-panel active">
+      <div class="tools-layout">
+        <div class="tools-list-pane">
+          <div class="toolbar">
+            <div class="pill-group" id="category-filters">
+              <button class="pill active" data-cat="">All</button>
+              <button class="pill" data-cat="plex">Plex</button>
+              <button class="pill" data-cat="kometa">Kometa</button>
+              <button class="pill" data-cat="tmdb">TMDB</button>
+            </div>
+            <input type="search" id="script-search" class="input" placeholder="Filter scripts..." />
+          </div>
+          <div id="script-grid" class="script-grid"></div>
+        </div>
+
+        <aside class="runner-pane">
+          <div class="card">
+            <div class="card-header">
+              <h2 id="runner-title">Job Output</h2>
+              <div class="row-gap">
+                <span id="runner-status" class="badge">Idle</span>
+                <button id="btn-cancel-job" class="btn btn-sm btn-danger hidden">Cancel</button>
+              </div>
+            </div>
+            <div id="progress-wrap" class="progress-wrap hidden">
+              <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+              <div id="progress-text" class="muted small"></div>
+            </div>
+            <pre id="log-output" class="log-console">Select a script and click Run to see live output here.</pre>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Runs</h3>
+              <button class="btn btn-sm btn-ghost" onclick="loadJobs()">Refresh</button>
+            </div>
+            <div id="job-history" class="job-history"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- IMAGE PICKER TAB -->
+    <section id="tab-picker" class="tab-panel">
+      <div class="card">
+        <div class="toolbar wrap">
+          <select id="picker-library" class="input"></select>
+          <input type="search" id="picker-search" class="input" placeholder="Search title..." />
+          <label class="checkbox-inline">
+            <input type="checkbox" id="picker-missing-only" />
+            Missing posters only
+          </label>
+          <input type="text" id="picker-asset-dir" class="input" placeholder="Asset dir (default from config)" />
+          <button id="btn-picker-refresh" class="btn btn-secondary">Scan Asset Dir</button>
+        </div>
+        <div id="picker-letters" class="letter-bar"></div>
+        <div id="picker-items" class="poster-grid"></div>
+        <div id="picker-pagination" class="pagination"></div>
+      </div>
+
+      <div id="picker-detail" class="card hidden">
+        <div class="card-header">
+          <div>
+            <h2 id="picker-detail-title">Item</h2>
+            <div id="picker-breadcrumb" class="muted small"></div>
+          </div>
+          <div class="row-gap">
+            <select id="picker-art-type" class="input">
+              <option value="poster">Posters</option>
+              <option value="background">Backgrounds</option>
+              <option value="logo">Logos</option>
+              <option value="square">Square Art</option>
+            </select>
+            <button class="btn btn-ghost" onclick="closePickerDetail()">Back to Grid</button>
+          </div>
+        </div>
+        <div id="picker-children" class="children-bar hidden"></div>
+        <div class="upload-bar">
+          <input type="url" id="picker-upload-url" class="input" placeholder="Paste public image URL..." />
+          <button id="btn-picker-upload-url" class="btn btn-secondary">Save URL</button>
+          <input type="file" id="picker-upload-file" accept="image/*" class="input" />
+          <button id="btn-picker-upload-file" class="btn btn-secondary">Upload File</button>
+        </div>
+        <div id="picker-artworks" class="artwork-grid"></div>
+      </div>
+    </section>
+
+    <!-- CONFIGURATION TAB -->
+    <section id="tab-config" class="tab-panel">
+      <div class="config-header">
+        <div>
+          <h2>Configuration <span class="muted small" id="config-path-label"></span></h2>
+          <p class="muted small">Clean v2 YAML schema. Changes are saved immediately to disk when you click Save.</p>
+        </div>
+        <div class="row-gap">
+          <button id="btn-open-migrate" class="btn btn-secondary">Import Legacy config.yaml</button>
+          <button id="btn-toggle-yaml" class="btn btn-ghost">YAML Preview</button>
+          <button id="btn-save-config" class="btn btn-primary">Save Configuration</button>
+        </div>
+      </div>
+
+      <div id="config-yaml-wrap" class="card hidden">
+        <div class="card-header"><h3>Generated config.yaml (v2)</h3></div>
+        <pre id="config-yaml-preview" class="log-console"></pre>
+      </div>
+
+      <div id="config-form" class="config-grid"></div>
+    </section>
+  </main>
+
+  <!-- RUN SCRIPT MODAL (for scripts with params) -->
+  <div id="param-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 id="param-modal-title">Run Script</h3>
+        <button class="btn btn-sm btn-ghost" onclick="closeParamModal()">Close</button>
+      </div>
+      <p id="param-modal-desc" class="muted small"></p>
+      <div id="param-modal-fields" class="stack"></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeParamModal()">Cancel</button>
+        <button id="btn-param-run" class="btn btn-primary">Run Script</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGACY MIGRATION MODAL -->
+  <div id="migrate-modal" class="modal hidden">
+    <div class="modal-card modal-wide">
+      <div class="card-header">
+        <h3>Import / Migrate Legacy config.yaml</h3>
+        <button class="btn btn-sm btn-ghost" onclick="closeMigrateModal()">Close</button>
+      </div>
+      <p class="muted small">Paste your old Python <code>config.yaml</code> or choose a file to automatically convert it to the clean v2 schema.</p>
+      <input type="file" id="migrate-file" accept=".yml,.yaml" class="input" />
+      <textarea id="migrate-input" class="textarea" rows="10" placeholder="Paste legacy config.yaml here..."></textarea>
+      <div id="migrate-notes" class="muted small"></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeMigrateModal()">Cancel</button>
+        <button id="btn-migrate-apply" class="btn btn-primary">Migrate &amp; Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

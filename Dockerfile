@@ -1,21 +1,24 @@
-FROM python:3.12-slim
+FROM golang:alpine AS builder
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.4 /uv /uvx /bin/
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
 
-WORKDIR /app
+COPY cmd ./cmd
+COPY internal ./internal
+RUN CGO_ENABLED=0 go build -ldflags "-s -w" -o /out/media-scripts ./cmd/media-scripts
 
-ENV UV_COMPILE_BYTECODE=1 \
-    UV_LINK_MODE=copy \
-    UV_PYTHON_DOWNLOADS=0
+FROM alpine:3.21
 
-COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN apk add --no-cache ca-certificates git tzdata
 
-COPY . .
+COPY --from=builder /out/media-scripts /usr/local/bin/media-scripts
 
-ENV PATH="/app/.venv/bin:$PATH" \
-    MEDIA_SCRIPTS_CONFIG_DIR=/config
+ENV MEDIA_SCRIPTS_CONFIG_DIR=/config \
+    MEDIA_SCRIPTS_ADDR=0.0.0.0:8787 \
+    MEDIA_SCRIPTS_NO_BROWSER=1
 
 VOLUME /config
+EXPOSE 8787
 
-ENTRYPOINT ["python", "/app/orchestrator.py"]
+ENTRYPOINT ["/usr/local/bin/media-scripts"]

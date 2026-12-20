@@ -1,0 +1,30 @@
+version: 2
+
+project_name: media-scripts
+
+builds:
+  - id: media-scripts
+    main: ./cmd/media-scripts
+    binary: media-scripts
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+    goos:
+      - darwin
+      - windows
+      - linux
+    goarch:
+      - amd64
+      - arm64
+
+archives:
+  - formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+
+checksum:
+  name_template: checksums.txt
